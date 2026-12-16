@@ -69,7 +69,7 @@ include them as extra outcomes. See the [migration inventory](result-evidence-mi
 
 ### 5. Run agents or container validation
 
-Follow [setup](README.md), the [image workflow](../benchmark/dataset/README.md), and the corresponding [adapter guide](../README.md#run-new-experiments). New model generations need provider credentials and incur provider usage. Container validation of an existing patch does not call the model. Use a new run name and output path to preserve released results.
+Follow [setup](README.md), the [image workflow](../benchmark/dataset/docs/evaluation_images.md), and the corresponding [adapter guide](../README.md#run-new-experiments). New model generations need provider credentials and incur provider usage. Container validation of an existing patch does not call the model. Use a new run name and output path to preserve released results.
 
 For a prediction file produced by a new run:
 
@@ -130,7 +130,7 @@ AutoCodeRover uses its own interpreter. Follow the installation instructions at 
 
 ### Images, instances, and credentials
 
-Follow the [image workflow](../benchmark/dataset/README.md). Each sample records its build context and source commits. For added sample contexts that use `source.tar.gz`, run their `prepare_source.py` before building; the source archive is regenerated from pinned revisions. Published registry tags are an optional cache, not a guarantee that all current images are available.
+Follow the [image workflow](../benchmark/dataset/docs/evaluation_images.md). Each sample records its build context and source commits. For added sample contexts that use `source.tar.gz`, run their `prepare_source.py` before building; the source archive is regenerated from pinned revisions. Published registry tags are an optional cache, not a guarantee that all current images are available.
 
 Export instances from the current index using the relevant adapter guide:
 

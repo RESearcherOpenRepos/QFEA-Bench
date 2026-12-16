@@ -1,116 +1,52 @@
-# QFEA-Bench: Benchmarking LLM-Based Agents on Repo-Level Quantum Feature Implementation
+# QFEA-Bench
 
-**Research artifact for FSE 2027 review**
+**FSE 2027 review artifact** for *Benchmarking LLM-Based Agents on Repo-Level Quantum Feature Implementation*
 
-QFEA-Bench evaluates coding agents on feature requests from quantum software repositories. Each task provides a base revision, a structured specification, a reference implementation, selected feature and regression tests, and a containerized evaluation environment.
+QFEA-Bench evaluates LLM-based coding agents on **117 quantum feature implementation tasks across 11 repositories**. The study covers three agents and five models.
 
-Start with the [review guide](docs/README.md) to verify the released results without model API calls or Docker. The [research results guide](rq/README.md) maps each research question to its current inputs and outputs. The guides distinguish release inputs from historical evidence.
+[Review guide](docs/README.md) · [Task index](benchmark/dataset/samples/index.json) · [Research results](rq/README.md) · [Rebuttal supplements](#rebuttal-supplements) · [Run new experiments](#run-new-experiments)
 
-## Current benchmark
+## Rebuttal supplements
 
-| Item | FSE review version |
-| --- | ---: |
-| Active tasks | 117 |
-| Repositories | 11 |
-| Feature tests (F2P) | 623 |
-| Regression tests (P2P) | 994 |
-| Agent–LLM settings | 15 (3 agents × 5 models) |
-| Task–setting outcomes | 1,755 |
-| Strong / medium quantum specificity | 49 / 68 |
-| Small / medium / large patch-size groups | 39 / 39 / 39 |
+### Benchmark coverage and robustness
 
-The [sample index](benchmark/dataset/samples/index.json) defines the active cohort. Stable IDs span 1–119 with IDs 117 and 119 excluded after evaluation for specification-quality and scope reasons. The [exclusion decisions](rq/rq1/results/cohort_revision_20261002/exclusions.json), raw evaluation records, and [119-task comparison guide](rq/rq1/results/cohort_revision_20261002/README.md) remain available; excluded sample build contexts have been removed. Historical 106-task and 119-task results must not be used as current denominators.
+- [Repository distribution](rebuttal/repository-distribution/README.md) lists languages, frameworks, and task counts by repository.
+- [Repository sensitivity](rebuttal/repository-sensitivity/README.md) shows how the findings for RQ1–RQ4 change when we exclude each repository in turn.
 
-| Repository | Tasks |
-| --- | ---: |
-| Qiskit Nature | 49 |
-| Qiskit Machine Learning | 24 |
-| OpenFermion | 12 |
-| Qiskit Optimization | 10 |
-| PennyLane | 7 |
-| OpenQAOA | 3 |
-| sQUlearn | 3 |
-| Tequila | 3 |
-| Qiskit Finance | 2 |
-| Tangelo | 2 |
-| qiskit-addon-sqd | 2 |
+### Agent and model comparisons
 
-## Results to inspect
+- [Paired comparisons for Table 2](rebuttal/paired-comparisons/README.md) report differences in resolution rates, 95% confidence intervals, and Holm-adjusted p-values across the same 117 tasks.
 
-The agents are Mini-SWE-Agent, OpenHands, and AutoCodeRover. The five model identities in the recorded experiments are GPT-5.5, GLM-5.2, Gemini-3-Flash, DeepSeek-v4-Pro, and DeepSeek-v4-Flash. Provider and run provenance are retained separately from model names.
+### Potential memorization
 
-- **RQ1 — Overall capability:** the strongest setting, Mini-SWE-Agent with GPT-5.5, resolves 69/117 tasks (59.0%). See the [current performance table](rq/rq1/results/current/rq1_step_cap_main_table.csv) and [merged evaluation records](rq/rq1/results/current/evaluations/).
-- **RQ2 — Difficulty:** stronger quantum specificity is associated with lower resolution after controlling for patch size, test count, and configuration (odds ratio 0.338, 95% CI 0.178–0.641). The current model does not include repository fixed effects; see [coefficients](rq/rq2/results/current/regression_coefficients.csv) and [audit](rq/rq1/results/current/audit.json).
-- **RQ3 — Test constraints:** tasks with quantum-semantic feature tests have 27.0% pooled resolution, compared with 52.1% for tasks without them. These are task–setting rates, not independent task counts. See [constraint summaries](rq/rq3/results/summary/) and [annotation protocol](rq/rq3/README.md).
-- **RQ4 — Failure causes:** the 38 tasks unresolved by all settings contain 280 tests with observed failures, yielding 1,907 testcase–setting failure observations. See the [failure audit](rq/rq4/README.md). Unexecuted and uncollected tests do not become inferred failures.
+- [Temporal sensitivity](rebuttal/temporal-sensitivity/README.md) compares resolution rates by pull request merge date using the start of 2024 and 2025 as separate cutoffs.
+- [Memorization probes](rebuttal/memorization-probe/README.md) test whether models can recall identifiers, complete issue descriptions, and reproduce code from reference patches.
 
-Three evaluator repetitions check a submitted patch's stability; they do not create three independent agent generations or expand the statistical sample. The evaluator CLI defaults to one execution, so use `--stable-runs 3` for the paper's stability protocol. Original corrections, interrupted workflows, and author-confirmed repeat metadata retain their provenance. Four active OpenHands–Gemini records use explicitly marked token estimates; these are not exact measurements or billing totals.
+## Verify the published results
 
-Supplementary experiment evidence is kept with each agent's results:
-[AutoCodeRover](benchmark/evaluation/autocoderover/results/supplementary/README.md),
-[Mini-SWE-Agent](benchmark/evaluation/minisweagent/results/supplementary/README.md), and
-[OpenHands](benchmark/evaluation/openhands/results/supplementary/README.md).
-These archives preserve historical predictions, partial evaluations, recovery records,
-and shared audits; final outcome tables use the canonical evaluator files.
+Start with the [offline checks](docs/README.md#1-check-the-cohort-and-preserved-evidence). They use Python 3.10 or newer and require no Docker service or model API calls.
 
-## Quick verification
+| Research question | Where to look |
+| --- | --- |
+| RQ1 · Which tasks did the agents resolve? | [Performance table](rq/rq1/results/current/rq1_step_cap_main_table.csv) · [Evaluation records](rq/rq1/results/current/evaluations/) |
+| RQ2 · Which task characteristics are associated with difficulty? | [Task characteristics](rq/rq2/results/current/engineering_complexity.csv) · [Regression coefficients](rq/rq2/results/current/regression_coefficients.csv) |
+| RQ3 · Which requirements do the tests check? | [Annotation criteria](rq/rq3/README.md) · [Pass rates and summaries](rq/rq3/results/summary/) |
+| RQ4 · Why do implementations fail? | [Review protocol](rq/rq4/README.md#review-protocol) · [Failure observations](rq/rq4/results/rq4_dominant_testcases/failure_observations.csv) |
 
-From a clean checkout, Python 3.10 or newer is sufficient for the following checks; no API key, external framework checkout, or Docker service is needed:
+To reproduce the paper, [regenerate the results](rq/README.md#regenerate-current-results) using the [117-task index](benchmark/dataset/samples/index.json). The [revision history](rq/rq1/results/cohort_revision_20261002/README.md) explains why task IDs 117 and 119 were excluded.
 
-```bash
-python3 rq/rq1/scripts/verify_revision.py
-python3 rq/rq3/scripts/audit_casewise_replays.py
-python3 rq/rq4/scripts/summarize_rq4_dominant_testcases.py
-```
+## Explore the benchmark
 
-Expected results include `status: passed`, 117 tasks, 15 settings, 1,755 outcomes, 623 F2P and 994 P2P selectors, and 1,907 audited failure observations. The commands refresh their verification/summary files. See the [review guide](docs/README.md) for complete result regeneration and validation boundaries.
-
-## Repository layout
-
-```text
-benchmark/
-  dataset/
-    samples/              # 117 active sample specifications and build contexts
-    repo_selection/       # repository and Issue–PR screening evidence
-    audits/               # construction and cross-benchmark statistics
-    scripts/              # build, export, and maintenance utilities
-  evaluation/
-    common/               # shared task, output, usage, and status contracts
-    minisweagent/          # Mini-SWE-Agent adapter, configs, recorded results
-    openhands/             # OpenHands adapter, configs, recorded results
-    autocoderover/         # AutoCodeRover adapter, configs, recorded results
-    scripts/              # shared patch evaluator and test runner
-    tests/                # adapter/evaluator regression checks
-rq/
-  rq1/                    # current performance, merged outcomes, cohort checks
-  rq2/                    # current difficulty/regression results and inputs
-  rq3/                    # CURRENT constraint annotations, replays, summaries
-  rq4/                    # CURRENT failure observations and diagnostic evidence
-  refresh_extended_paper.py # regenerates current RQ1 and RQ2 outputs
-docs/                    # combined review/setup README and verification records
-```
-
-The manuscript (`paper/`), external framework checkouts, virtual environments, full local run directories, and temporary exports are excluded from Git. Released structured outcomes and selected diagnostic logs support offline inspection; local provenance paths in archived logs are not download links.
+- [Repository selection](benchmark/dataset/repo_selection/README.md) documents the search and screening criteria.
+- [Task construction](benchmark/dataset/README.md#construction-workflow) covers feature selection, quantum specificity, and test validation.
+- [Inspect a task or failure](docs/README.md#4-inspect-a-task-or-failure) shows how to trace a task from its specification to the recorded outcomes.
 
 ## Run new experiments
 
-Full experiments require Docker, framework dependencies, network access during setup, and credentials for the selected model provider. Start with one task. Historical provider availability and prices are not guarantees for a new run.
-
-1. Prepare framework sources and environments using [setup instructions](docs/README.md).
-2. Build sample/evaluation images with the [image workflow](benchmark/dataset/README.md). Respect each sample's recorded Docker platform; the two SQD additions were validated on `linux/arm64`.
-3. Export the current index and follow the adapter guide: [Mini-SWE-Agent](benchmark/evaluation/minisweagent/README.md), [OpenHands](benchmark/evaluation/openhands/README.md), or [AutoCodeRover](benchmark/evaluation/autocoderover/README.md).
-4. Evaluate new predictions in a separate output directory with `--stable-runs 3`; consult [testcase outcome semantics](benchmark/evaluation/README.md).
-
-The shared prompt presents `problem_statement`, `requirements`, and `interface`. Reference patches and evaluation-only metadata are not task input. Sample construction and selector validation rules are documented in the [construction workflow](benchmark/dataset/README.md).
-
-After installing the framework environments, run adapter/evaluator checks with:
-
-```bash
-python3 benchmark/evaluation/scripts/run_tests.py
-```
-
-This runs both the core and OpenHands suites. It does not execute the benchmark's model experiments.
+1. [Set up the frameworks](docs/README.md#setup-for-new-experiments) and [build evaluation images](benchmark/dataset/docs/evaluation_images.md#build-order). New runs require Docker and model provider credentials.
+2. Start with one task using the guide for [Mini-SWE-Agent](benchmark/evaluation/minisweagent/README.md), [OpenHands](benchmark/evaluation/openhands/README.md), or [AutoCodeRover](benchmark/evaluation/autocoderover/README.md).
+3. Save predictions separately. Use `--stable-runs 3` to test each submitted patch three times. See [how test outcomes are recorded](benchmark/evaluation/README.md#exact-testcase-outcomes-in-benchmark-evaluations).
 
 ## Provenance and reuse
 
-Upstream repositories, frameworks, and comparison datasets retain their own licenses and attribution. This repository does not override those terms. Historical screening decisions and assisted annotation provenance are retained; an automated evidence review must not be interpreted as independent human annotator votes. See the relevant protocols and audit records for scope and limitations.
+See [historical inputs and interpretation](rq/README.md#historical-inputs-and-interpretation) for earlier task sets, corrections, and limitations. Upstream repositories, frameworks, and datasets retain their original licenses and attribution requirements.
